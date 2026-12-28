@@ -791,6 +791,7 @@ export default function Home() {
   const [packGroup, setPackGroup] = useState("group-one");
   const [checkinGroup, setCheckinGroup] = useState("group-one");
   const [pokemonTicketBackup, setPokemonTicketBackup] = useState(false);
+  const [amaterasuTicketBackup, setAmaterasuTicketBackup] = useState(false);
   const supabase = useMemo(() => {
     try {
       return createClient();
@@ -1318,6 +1319,40 @@ export default function Home() {
                       : "第二組"}
                 </span>
               </div>
+              {dayInfo.date === "2027-01-11" && (
+                <div
+                  className="notice"
+                  style={{ display: "block", marginBottom: 14 }}
+                >
+                  <b>天照鐵道售票備案</b>
+                  <p>
+                    抵達高千穗後先確認當日現場票況。若買到合適班次，選擇「有買到票」；若售完或班次不合適，切換「沒買到票備案」，改走舊車站周邊／高千穗神社並提早午餐。兩種版本共用後續高千穗峽及草千里行程。
+                  </p>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: 8,
+                      flexWrap: "wrap",
+                      marginTop: 10,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className={!amaterasuTicketBackup ? "primary" : "ghost"}
+                      onClick={() => setAmaterasuTicketBackup(false)}
+                    >
+                      有買到票
+                    </button>
+                    <button
+                      type="button"
+                      className={amaterasuTicketBackup ? "primary" : "ghost"}
+                      onClick={() => setAmaterasuTicketBackup(true)}
+                    >
+                      沒買到票備案
+                    </button>
+                  </div>
+                </div>
+              )}
               {dayInfo.date === "2027-01-09" && (
                 <div
                   className="notice"
@@ -1356,7 +1391,13 @@ export default function Home() {
               <div className="timeline">
                 {(dayInfo.date === "2027-01-09" && pokemonTicketBackup
                   ? JAN09_TICKET_BACKUP
-                  : dayInfo.items
+                  : dayInfo.date === "2027-01-11"
+                    ? dayInfo.items.filter((it) =>
+                        amaterasuTicketBackup
+                          ? !String(it[0]).startsWith("版本A")
+                          : !String(it[0]).startsWith("版本B"),
+                      )
+                    : dayInfo.items
                 ).map((it, i) => (
                   <div className="event" key={i}>
                     <div className="time">{it[0]}</div>
